@@ -19,8 +19,6 @@ cur.execute("CREATE TABLE IF NOT EXISTS users(id INTEGER, name TEXT, pronoun_set
 cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_id ON users(id)")
 cur.execute("CREATE TABLE IF NOT EXISTS chats(id INTEGER, name TEXT, stamp INTEGER)")
 cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS chats_id ON chats(id)")
-cur.execute("CREATE TABLE IF NOT EXISTS encounters(chat_id INTEGER, user_id INTEGER, stamp INTEGER)")
-cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS encounters_chat_user_stamp on encounters(chat_id, user_id, stamp)")
 
 
 def user_count() -> int:
@@ -43,10 +41,6 @@ class User:
 
         if cur.execute("SELECT COUNT(*) FROM users WHERE id = ?", (user_id,)).fetchone() == (0,):
             cur.execute("INSERT INTO users VALUES (?, NULL, NULL, NULL, NULL, 0)", (user_id,))
-
-        encountered_time, = cur.execute("SELECT MAX(stamp) FROM encounters WHERE chat_id = ? AND user_id = ?", (chat_id, user_id)).fetchone()
-        if not encountered_time or stamp - encountered_time > 7_200_000_000:
-            cur.execute("INSERT INTO encounters VALUES (?, ?, ?)", (chat_id, user_id, stamp))
 
         chat_name = self.get_telethon_name(self.chat)
         try:
