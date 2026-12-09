@@ -22,7 +22,7 @@ cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS chats_id ON chats(id)")
 
 
 def user_count() -> int:
-    return cur.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    return cur.execute("SELECT COUNT(*) FROM users WHERE stamp > 0").fetchone()[0]
 
 def chat_count() -> int:
     return cur.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
